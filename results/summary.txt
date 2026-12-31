@@ -1,0 +1,114 @@
+Cart-Pole Simulation Full Run
+Timestamp: 2026-12-31 14:54:20
+=================================================================
+
+
+>>> RUNNING: open_loop_analysis.py
+-----------------------------------------------------------------
+=== OPEN-LOOP EIGENVALUES (POLES) ===
+  p_1 = +0.0000 +0.0000j
+  p_2 = -0.0769 +0.0000j
+  p_3 = -5.2101 +0.0000j
+  p_4 = +5.0821 +0.0000j
+Unstable fall time constant (tau_fall = 1/p_unstable): 0.1968 s
+
+=== RANK CHECKS ===
+  Controllability rank: 4 / 4
+  Observability rank:   4 / 4
+
+=== ZEROS OF X(s)/U(s) ===
+  z_1 = -4.6280 +0.0000j
+  z_2 = +4.5423 +0.0000j
+
+=== FREE-FALL SIMULATION SUMMARY (t = 0 to 1.0 s, u = 0, θ₀ = 2°) ===
+  Final θ_nl:  123.57 deg
+  Final θ_lin: 159.03 deg
+  Final x_nl:  -0.0743 m
+
+=== LINEAR VS. NONLINEAR DIVERGENCE THRESHOLDS (ANGLE θ) ===
+  |Δθ| >= 1.0° at t = 0.700 s (θ_nl = 34.49°, θ_lin = 35.54°, rel err = 3.0%)
+  |Δθ| >= 2.0° at t = 0.750 s (θ_nl = 43.72°, θ_lin = 45.80°, rel err = 4.8%)
+  |Δθ| >= 5.0° at t = 0.820 s (θ_nl = 60.16°, θ_lin = 65.36°, rel err = 8.6%)
+  Rel err >=  5.0% at t = 0.760 s (θ_nl = 45.80°, |Δθ| = 2.39°)
+  Rel err >= 10.0% at t = 0.840 s (θ_nl = 65.70°, |Δθ| = 6.65°)
+  At θ_nl ≈ 15.0° (t = 0.530 s): θ_lin = 15.03°, |Δθ| = 0.09°, rel err = 0.6%
+  At θ_nl ≈ 30.0° (t = 0.670 s): θ_lin = 30.52°, |Δθ| = 0.69°, rel err = 2.3%
+
+Saved figure to open_loop_free_fall.png
+Saved animation to open_loop_free_fall.gif
+[Moved to results/]: open_loop_free_fall.gif, open_loop_free_fall.png
+
+>>> RUNNING: lqr_baseline.py
+-----------------------------------------------------------------
+=== LQR GAIN MATRIX K (u = -Kx) ===
+  K = [-24.0000, -27.6031, -137.9145, -29.9983]
+
+=== CLOSED-LOOP EIGENVALUES (A - BK) ===
+  p_cl_1 = -28.0838 +0.0000j
+  p_cl_2 = -3.7867 +0.0000j
+  p_cl_3 = -1.9355 +0.9220j
+  p_cl_4 = -1.9355 -0.9220j
+
+=== NONLINEAR BASELINE METRICS (θ₀ = 15°, u_max = ±12 N) ===
+  Peak |θ|:         15.00 deg
+  Peak |x|:         0.310 m
+  Peak |u| applied: 12.00 N
+  Peak |u| req:     36.11 N (margin guarantee applies only when unsaturated)
+
+Saved figure to lqr_linear_vs_nonlinear.png
+
+=== R-WEIGHT SENSITIVITY SWEEP (NONLINEAR PLANT) ===
+  R × 0.1   -> u_peak_req =  100.6 N, peak |x| = 0.305 m
+  R × 1     -> u_peak_req =   36.1 N, peak |x| = 0.310 m
+  R × 10    -> u_peak_req =   16.2 N, peak |x| = 0.350 m
+  R × 100   -> u_peak_req =   10.3 N, peak |x| = 0.487 m
+Saved figure to lqr_r_weight_sweep.png
+
+=== NYQUIST ROBUSTNESS CHECK (LINEAR, UNSATURATED) ===
+  min |1 + L(jω)| across sweep: 1.0004 (LQR guarantee: >= 1.0000)
+Saved figure to lqr_nyquist.png
+[Moved to results/]: lqr_linear_vs_nonlinear.png, lqr_nyquist.png, lqr_r_weight_sweep.png
+
+>>> RUNNING: lqg_observer.py
+-----------------------------------------------------------------
+=== KALMAN OBSERVER GAIN MATRIX L (4x2, using R_n * Ts) ===
+  [ +54.6756,   +0.0234]
+  [+994.7142,   -0.5421]
+  [  +0.0712,  +38.9870]
+  [  +8.3193, +595.8550]
+
+=== OBSERVER EIGENVALUES (A - LC) ===
+  p_obs_1 = -27.3861 +15.8112j
+  p_obs_2 = -27.3861 -15.8112j
+  p_obs_3 = -19.5477 +13.8379j
+  p_obs_4 = -19.5477 -13.8379j
+
+=== SEED 42 METRICS (MATCHED PROCESS NOISE, θ₀ = 15°, ±12 N) ===
+  LQR peak |x|:             0.301 m
+  LQG peak |x|:             0.279 m
+  LQG RMS x_dot error:      0.0260 m/s
+  LQG RMS th_dot error:     6.3539 deg/s
+  LQG RMS th_dot (t>=1 s):  1.5606 deg/s
+
+=== MONTE CARLO SUMMARY (40 SEEDS, MEAN ± STD) ===
+  LQR peak |x|:            0.312 ± 0.029 m
+  LQG peak |x|:            0.287 ± 0.029 m
+  RMS x_dot error:         0.0272 ± 0.0022 m/s
+  RMS th_dot error (all):  6.38 ± 0.16 deg/s
+  RMS th_dot (t >= 1 s):   1.62 ± 0.14 deg/s
+
+Saved figure to lqg_vs_lqr_response.png
+Saved figure to kalman_velocity_tracking.png
+
+=== NYQUIST ROBUSTNESS COMPARISON (LINEAR, UNSATURATED) ===
+  LQR min |1 + L(jω)|:  1.0004 (guarantee: >= 1.0000)
+  LQR phase margin:     78.39 deg
+  LQR delay margin:     38.98 ms (continuous-time)
+  LQR gain window:      0.182x to ∞
+  LQG min |1 + L(jω)|:  0.5271 (no LQR margin guarantee)
+  LQG phase margin:     34.05 deg
+  LQG delay margin:     48.15 ms (continuous-time)
+  LQG gain window:      0.470x to 3.280x
+Saved figure to lqr_vs_lqg_nyquist.png
+Saved animation to lqg_vs_lqr.gif
+[Moved to results/]: kalman_velocity_tracking.png, lqg_vs_lqr.gif, lqg_vs_lqr_response.png, lqr_vs_lqg_nyquist.png
